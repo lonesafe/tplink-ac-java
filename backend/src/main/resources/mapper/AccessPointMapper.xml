@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.AccessPointMapper">
+    <resultMap id="AccessPointMap" type="com.tplink.ac.domain.AccessPoint">
+        <id property="id" column="id"/>
+        <result property="state" column="state" javaType="com.tplink.ac.domain.ApState"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="AccessPointMap">
+        SELECT * FROM access_point ORDER BY last_seen DESC NULLS LAST
+    </select>
+    <select id="findByMac" resultMap="AccessPointMap">
+        SELECT * FROM access_point WHERE mac = #{mac}
+    </select>
+    <insert id="insert" parameterType="com.tplink.ac.domain.AccessPoint" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO access_point
+        (mac, serial_number, model, hardware_version, firmware, name, ip, port, state, radio_count,
+         last_seen, first_seen, config_version, failure_reason)
+        VALUES
+        (#{mac}, #{serialNumber}, #{model}, #{hardwareVersion}, #{firmware}, #{name}, #{ip}, #{port}, #{state}, #{radioCount},
+         #{lastSeen}, CURRENT_TIMESTAMP, COALESCE(#{configVersion}, 0), #{failureReason})
+    </insert>
+    <update id="updateIdentity" parameterType="com.tplink.ac.domain.AccessPoint">
+        UPDATE access_point SET
+            serial_number = COALESCE(#{serialNumber}, serial_number),
+            model = COALESCE(#{model}, model),
+            hardware_version = COALESCE(#{hardwareVersion}, hardware_version),
+            firmware = COALESCE(#{firmware}, firmware),
+            name = COALESCE(#{name}, name),
+            ip = #{ip}, port = #{port}, state = #{state},
+            radio_count = COALESCE(#{radioCount}, radio_count),
+            last_seen = #{lastSeen}, failure_reason = #{failureReason}
+        WHERE mac = #{mac}
+    </update>
+    <update id="updateState">
+        UPDATE access_point SET state=#{state}, last_seen=#{lastSeen}, failure_reason=#{reason} WHERE mac=#{mac}
+    </update>
+    <update id="updateConfigVersion">
+        UPDATE access_point SET config_version=#{version} WHERE mac=#{mac}
+    </update>
+    <delete id="deleteByMac">DELETE FROM access_point WHERE mac=#{mac}</delete>
+</mapper>

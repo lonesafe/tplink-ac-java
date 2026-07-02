@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.ApRadioCapabilityMapper">
+    <select id="findByApMac" resultType="com.tplink.ac.domain.ApRadioCapability">
+        SELECT * FROM ap_radio_capability WHERE ap_mac=#{apMac} ORDER BY radio_id
+    </select>
+    <select id="findByModel" resultType="com.tplink.ac.domain.ApRadioCapability">
+        SELECT * FROM ap_radio_capability WHERE model=#{model} ORDER BY updated_at DESC, radio_id
+    </select>
+    <select id="findAll" resultType="com.tplink.ac.domain.ApRadioCapability">
+        SELECT * FROM ap_radio_capability ORDER BY model, radio_id, ap_mac
+    </select>
+    <insert id="upsert" parameterType="com.tplink.ac.domain.ApRadioCapability">
+        MERGE INTO ap_radio_capability (
+            ap_mac, model, model_id, hardware_version, radio_id, frequency, max_ssid,
+            max_clients, max_tx_power, min_tx_power, default_tx_power, default_bandwidth,
+            allowed_channels, support_11ac, external_radio_count, hd_ap, trunk_supported,
+            raw_hex, updated_at
+        ) KEY(ap_mac, radio_id) VALUES (
+            #{apMac}, #{model}, #{modelId}, #{hardwareVersion}, #{radioId}, #{frequency}, #{maxSsid},
+            #{maxClients}, #{maxTxPower}, #{minTxPower}, #{defaultTxPower}, #{defaultBandwidth},
+            #{allowedChannels}, #{support11ac}, #{externalRadioCount}, #{hdAp}, #{trunkSupported},
+            #{rawHex}, CURRENT_TIMESTAMP
+        )
+    </insert>
+    <delete id="deleteByApMac">DELETE FROM ap_radio_capability WHERE ap_mac=#{apMac}</delete>
+</mapper>

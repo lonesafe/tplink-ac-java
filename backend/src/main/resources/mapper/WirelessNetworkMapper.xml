@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.WirelessNetworkMapper">
+    <select id="findAll" resultType="com.tplink.ac.domain.WirelessNetwork">
+        SELECT * FROM wireless_network ORDER BY id
+    </select>
+    <select id="findById" resultType="com.tplink.ac.domain.WirelessNetwork">
+        SELECT * FROM wireless_network WHERE id=#{id}
+    </select>
+    <insert id="insert" parameterType="com.tplink.ac.domain.WirelessNetwork" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO wireless_network
+        (name, ssid, password, vlan_id, radio_mask, enabled, hidden, security_mode, version, created_at, updated_at)
+        VALUES (#{name}, #{ssid}, #{password}, #{vlanId}, #{radioMask}, #{enabled}, #{hidden},
+                #{securityMode}, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+    </insert>
+    <update id="update" parameterType="com.tplink.ac.domain.WirelessNetwork">
+        UPDATE wireless_network SET name=#{name}, ssid=#{ssid}, password=#{password}, vlan_id=#{vlanId},
+            radio_mask=#{radioMask}, enabled=#{enabled}, hidden=#{hidden}, security_mode=#{securityMode},
+            version=version+1, updated_at=CURRENT_TIMESTAMP WHERE id=#{id}
+    </update>
+    <delete id="delete">DELETE FROM wireless_network WHERE id=#{id}</delete>
+</mapper>

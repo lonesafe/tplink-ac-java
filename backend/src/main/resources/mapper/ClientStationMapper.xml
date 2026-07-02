@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.ClientStationMapper">
+    <select id="findAll" resultType="com.tplink.ac.domain.ClientStation">
+        SELECT * FROM client_station
+        <where><if test="apMac != null and apMac != ''">ap_mac=#{apMac}</if></where>
+        ORDER BY last_seen DESC
+    </select>
+    <update id="upsert">
+        MERGE INTO client_station(mac,ap_mac,radio_id,wlan_id,rssi,ip,last_seen)
+        KEY(mac,ap_mac) VALUES(#{mac},#{apMac},#{radioId},#{wlanId},#{rssi},#{ip},CURRENT_TIMESTAMP)
+    </update>
+    <delete id="delete">DELETE FROM client_station WHERE mac=#{mac} AND ap_mac=#{apMac}</delete>
+    <delete id="deleteByAp">DELETE FROM client_station WHERE ap_mac=#{apMac}</delete>
+    <delete id="deleteExpired">
+        DELETE FROM client_station WHERE last_seen &lt; DATEADD('SECOND', -#{seconds}, CURRENT_TIMESTAMP)
+    </delete>
+</mapper>

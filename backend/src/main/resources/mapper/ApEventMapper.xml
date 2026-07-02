@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.ApEventMapper">
+    <insert id="insert" parameterType="com.tplink.ac.domain.ApEvent" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ap_event(ap_mac, event_type, detail, created_at)
+        VALUES(#{apMac}, #{eventType}, #{detail}, CURRENT_TIMESTAMP)
+    </insert>
+    <select id="findRecent" resultType="com.tplink.ac.domain.ApEvent">
+        SELECT * FROM ap_event
+        <where><if test="mac != null and mac != ''">ap_mac=#{mac}</if></where>
+        ORDER BY created_at DESC LIMIT #{limit}
+    </select>
+</mapper>

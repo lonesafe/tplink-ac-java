@@ -1,0 +1,9 @@
+package com.tplink.ac.security;
+import com.tplink.ac.config.SecurityProperties;import org.springframework.stereotype.Component;import javax.crypto.Cipher;import javax.crypto.spec.GCMParameterSpec;import javax.crypto.spec.SecretKeySpec;import java.nio.charset.StandardCharsets;import java.security.*;import java.util.*;
+/** 使用AES-256-GCM加密H2中的无线密码，兼容读取升级前的明文数据。 */
+@Component public class SecretCodec {
+ private static final String PREFIX="enc:v1:";private final SecretKeySpec key;private final SecureRandom random=new SecureRandom();
+ public SecretCodec(SecurityProperties p){try{key=new SecretKeySpec(MessageDigest.getInstance("SHA-256").digest(p.getMasterKey().getBytes(StandardCharsets.UTF_8)),"AES");}catch(Exception e){throw new IllegalStateException(e);}}
+ public String encrypt(String text){if(text==null||text.isEmpty()||text.startsWith(PREFIX))return text;try{byte[] nonce=new byte[12];random.nextBytes(nonce);Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.ENCRYPT_MODE,key,new GCMParameterSpec(128,nonce));byte[] encrypted=c.doFinal(text.getBytes(StandardCharsets.UTF_8));byte[] all=new byte[nonce.length+encrypted.length];System.arraycopy(nonce,0,all,0,nonce.length);System.arraycopy(encrypted,0,all,nonce.length,encrypted.length);return PREFIX+Base64.getEncoder().encodeToString(all);}catch(Exception e){throw new IllegalStateException("密码加密失败",e);}}
+ public String decrypt(String text){if(text==null||!text.startsWith(PREFIX))return text;try{byte[] all=Base64.getDecoder().decode(text.substring(PREFIX.length()));byte[] nonce=Arrays.copyOfRange(all,0,12),encrypted=Arrays.copyOfRange(all,12,all.length);Cipher c=Cipher.getInstance("AES/GCM/NoPadding");c.init(Cipher.DECRYPT_MODE,key,new GCMParameterSpec(128,nonce));return new String(c.doFinal(encrypted),StandardCharsets.UTF_8);}catch(Exception e){throw new IllegalStateException("密码解密失败，请检查AC_MASTER_KEY",e);}}
+}

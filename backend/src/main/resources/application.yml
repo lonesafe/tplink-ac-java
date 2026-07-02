@@ -1,0 +1,57 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tplink-ac
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:file:./data/tplink-ac;MODE=MySQL;AUTO_SERVER=TRUE
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    # 每次启动执行幂等迁移，确保已有H2数据库也能获得新版本表结构。
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+
+ac:
+  capwap:
+    bind-address: 0.0.0.0
+    port: 5246
+    data-port: 5247
+    # 留空时自动取收到AP报文的本地网卡地址；多网卡环境也可手工固定。
+    public-address:
+    name: TL-R5005PE-AC
+    max-ap: 50
+    # 实机在RUN态并不会稳定地在45秒内持续发送心跳；放宽阈值避免误判离线。
+    echo-timeout-seconds: 120
+    # WLAN 槽位按 AC 权威配置收敛；会对每个 Radio 的前 N 个槽位执行清理再重建。
+    managed-wlan-slots-per-radio: 8
+    retransmit-interval-millis: 3000
+    retransmit-count: 3
+    device-username: admin
+    device-password: xxxxxx
+    allow-legacy-dtls10: true
+    dtls-verify-requests: true
+    certificate: classpath:cert/cacert.pem
+    private-key: classpath:cert/privkey.pem
+
+logging:
+  level:
+    com.tplink.ac: DEBUG
+
+ac-security:
+  admin-username: ${AC_ADMIN_USERNAME:admin}
+  admin-password: ${AC_ADMIN_PASSWORD:change-me-now}
+  master-key: ${AC_MASTER_KEY:change-this-development-master-key-32bytes}

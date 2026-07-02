@@ -1,0 +1,13 @@
+<script setup>
+import { onMounted, reactive, ref } from 'vue';import { api } from '../api/index.js';import { ElMessage,ElMessageBox } from 'element-plus'
+const list=ref([]),aps=ref([]),dialog=ref(false),upgradeDialog=ref(false),selected=ref(null),file=ref(null),form=reactive({model:'',version:''}),targetMac=ref('')
+async function load(){[list.value,aps.value]=await Promise.all([api.firmware(),api.aps()])}
+async function upload(){if(!file.value)return ElMessage.warning('请选择固件文件');const data=new FormData();data.append('file',file.value);data.append('model',form.model);data.append('version',form.version);await api.uploadFirmware(data);dialog.value=false;ElMessage.success('上传成功');load()}
+async function remove(row){await ElMessageBox.confirm(`删除 ${row.name}？`,'确认');await api.deleteFirmware(row.id);load()}
+async function apply(){await api.applyFirmware(selected.value.id,targetMac.value);upgradeDialog.value=false;ElMessage.success('升级任务已下发')}
+function choose(uploadFile){file.value=uploadFile.raw}
+onMounted(load)
+</script>
+<template><el-card><div class="toolbar"><el-button type="primary" @click="dialog=true">上传固件</el-button><el-button @click="load">刷新</el-button></div><el-table :data="list"><el-table-column prop="name" label="文件"/><el-table-column prop="model" label="适用型号"/><el-table-column prop="version" label="版本"/><el-table-column prop="sha256" label="SHA-256" show-overflow-tooltip/><el-table-column prop="createdAt" label="上传时间"/><el-table-column label="操作"><template #default="{row}"><el-button link type="primary" @click="selected=row;targetMac='';upgradeDialog=true">升级AP</el-button><el-button link type="danger" @click="remove(row)">删除</el-button></template></el-table-column></el-table></el-card>
+<el-dialog v-model="dialog" title="上传AP固件" width="520px"><el-form label-width="90px"><el-form-item label="型号"><el-input v-model="form.model"/></el-form-item><el-form-item label="版本"><el-input v-model="form.version"/></el-form-item><el-form-item label="文件"><el-upload :auto-upload="false" :limit="1" :on-change="choose"><el-button>选择文件</el-button></el-upload></el-form-item></el-form><template #footer><el-button @click="dialog=false">取消</el-button><el-button type="primary" @click="upload">上传</el-button></template></el-dialog>
+<el-dialog v-model="upgradeDialog" title="选择升级目标" width="480px"><el-select v-model="targetMac" style="width:100%" placeholder="选择在线AP"><el-option v-for="ap in aps.filter(a=>a.state==='RUN')" :key="ap.mac" :label="`${ap.model} (${ap.mac})`" :value="ap.mac"/></el-select><template #footer><el-button @click="upgradeDialog=false">取消</el-button><el-button type="danger" :disabled="!targetMac" @click="apply">开始升级</el-button></template></el-dialog></template>

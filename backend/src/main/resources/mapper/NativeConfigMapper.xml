@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.tplink.ac.mapper.NativeConfigMapper">
+  <select id="findAll" resultType="com.tplink.ac.domain.NativeConfigTemplate">SELECT * FROM native_config_template ORDER BY request_group,sort_order,id</select>
+  <select id="findEnabled" resultType="com.tplink.ac.domain.NativeConfigTemplate">SELECT * FROM native_config_template WHERE enabled=TRUE ORDER BY request_group,sort_order,id</select>
+  <insert id="insert" parameterType="com.tplink.ac.domain.NativeConfigTemplate" useGeneratedKeys="true" keyProperty="id">INSERT INTO native_config_template(name,request_group,element_type,vendor_id,vendor_element_id,private_type,value_hex,enabled,sort_order) VALUES(#{name},#{requestGroup},#{elementType},#{vendorId},#{vendorElementId},#{privateType},#{valueHex},#{enabled},#{sortOrder})</insert>
+  <update id="update" parameterType="com.tplink.ac.domain.NativeConfigTemplate">UPDATE native_config_template SET name=#{name},request_group=#{requestGroup},element_type=#{elementType},vendor_id=#{vendorId},vendor_element_id=#{vendorElementId},private_type=#{privateType},value_hex=#{valueHex},enabled=#{enabled},sort_order=#{sortOrder} WHERE id=#{id}</update>
+  <delete id="delete">DELETE FROM native_config_template WHERE id=#{id}</delete>
+</mapper>
